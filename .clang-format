@@ -1,10 +1,28 @@
-SortIncludes: Never
-ReflowComments: Never
+BasedOnStyle: LLVM
+Language: Cpp
 
-BreakAfterReturnType: TopLevelDefinitions
-BreakBeforeBraces: Custom
-BraceWrapping:
-  AfterFunction: true
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+
+# Column Alignment
+AlignConsecutiveDeclarations: Consecutive
 AlignConsecutiveMacros: Consecutive
-ContinuationIndentWidth: 2
+PointerAlignment: Right
+
+# Return Types & Braces
+BreakAfterReturnType: None
+BreakBeforeBraces: Attach
+
+# Control Statements & One-liners
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: Inline
+SpaceBeforeParens: ControlStatements
+
+# Preservation settings
+SortIncludes: Never
+ReflowComments: false
 BreakStringLiterals: false
