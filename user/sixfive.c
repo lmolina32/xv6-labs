@@ -16,7 +16,7 @@ void read_file(int fd){
     char buffer[BUFSIZ];
     char valid_chars[8] = {' ', '-', '\r', '\t', '\n', '.', ',', '/'};
 
-    for(;;){
+    while (1){
         nread = read(fd, buffer, BUFSIZ);
         if (nread == 0){
             break;
@@ -27,12 +27,12 @@ void read_file(int fd){
         }
 
         uint64 offset = 0;
-        int i;
-
         while (1){
             uint64 min = (uint64)buffer + (BUFSIZ);
             int curr_pst = 0;
-            for (i = 0; i < 8; i++){
+
+            // get position of lowest delimiter 
+            for (int i = 0; i < 8; i++){
                 curr_pst = (uint64)strchr((char *)((uint64)buffer + offset), valid_chars[i]);
                 if (curr_pst < min && curr_pst != 0){
                     min = curr_pst;
@@ -43,6 +43,7 @@ void read_file(int fd){
                 break;
             }
             
+            // Traverse backwards to see if there is a number
             buffer[min - (uint64)buffer] = '\0';
             uint64 current_position = min - 1;
             while ((uint64)buffer <= current_position){
@@ -66,6 +67,8 @@ void read_file(int fd){
                 }
             }
 
+
+            // Traverse forwards to see if there is a number
             current_position = min + 1;
             while (current_position < (uint64)buffer + (BUFSIZ)){
                 int index = current_position - (uint64)buffer;
@@ -86,16 +89,14 @@ void read_file(int fd){
                 if ((valid_integer % 6 == 0 || valid_integer % 5 == 0) && valid_integer > 0){
                     printf("%d\n", valid_integer); 
 
-                    int j;
-                    for (j = min + 1; j <= current_position; j++){
+                    for (int j = min + 1; j <= current_position; j++){
                         int int_idx = j - (uint64)buffer;
                         buffer[int_idx] = '\0';
                     }
 
-                    offset = current_position - (uint64)buffer + 1;
-                } else {
-                    offset = min - (uint64)buffer + 1;
                 }
+                    
+                offset = current_position - (uint64)buffer + 1;
                 buffer[tmp_idx] = tmp;
             } else{
                 offset = min - (uint64)buffer + 1;
