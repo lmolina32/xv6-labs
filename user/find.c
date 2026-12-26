@@ -2,22 +2,36 @@
 #include "kernel/stat.h"
 #include "user/user.h"
 #include "kernel/fs.h"
+#include "kernel/param.h"
 #include "kernel/fcntl.h"
 
 #define BUFSIZ 1<<9
 
-void find(char *dir_path, char *pattern);
+void find(char *dir_path, char *pattern, int arg_count, char *args[]);
 
 int main(int argc, char *argv[]){
-    if (argc != 3){
+    if (argc < 3){
         printf("find: expects two arguments <directory> <expression>\n");
         exit(1);
     }
-    find(argv[1], argv[2]); 
+    char *args[MAXARG];
+    if (argc > 3){
+        if (strcmp("-exec", argv[3]) != 0 || argc <= 4){
+            printf("find: expects -exec <args>\n");
+            exit(1);
+        }
+
+        for (int i = 4; i < argc; i++){
+            args[i - 4] = argv[i];
+        }
+    }
+
+    
+    find(argv[1], argv[2], argc - 4, args); 
     exit(0);
 }
 
-void find(char *dir_path, char *pattern){
+void find(char *dir_path, char *pattern, int arg_count, char *args[]){
     char          buffer[BUFSIZ], *p, *o; 
     int           fd;
     struct dirent de;
@@ -59,13 +73,24 @@ void find(char *dir_path, char *pattern){
                         if (strcmp(pattern, de.name) == 0){
                             printf("%s\n", buffer);
                         }
-                        find(buffer, pattern);
+                        find(buffer, pattern, arg_count, args);
                         break;
-                    case T_FILE:
-                        if (strcmp(pattern, de.name) == 0) {
+                    case T_FILE:{
+                        int equal = strcmp(pattern, de.name);
+                        if (arg_count > 0 && equal == 0){
+                            args[arg_count++] = buffer;
+                            args[arg_count++] = 0;
+                            if (fork() == 0){
+                                exec(args[0], args);
+                                exit(0);
+                            } else { 
+                                wait(0);
+                            }
+                        } else if (equal == 0) {
                             printf("%s\n", buffer);
                         }
                         break;
+                        }
                 }
                 p = o;
             }
