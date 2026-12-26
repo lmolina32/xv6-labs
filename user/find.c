@@ -5,7 +5,7 @@
 #include "kernel/param.h"
 #include "kernel/fcntl.h"
 
-#define BUFSIZ 1<<9
+#define BUFSIZ (1<<9)
 
 void find(char *dir_path, char *pattern, int arg_count, char *args[]);
 
@@ -78,8 +78,8 @@ void find(char *dir_path, char *pattern, int arg_count, char *args[]){
                     case T_FILE:{
                         int equal = strcmp(pattern, de.name);
                         if (arg_count > 0 && equal == 0){
-                            args[arg_count++] = buffer;
-                            args[arg_count++] = 0;
+                            args[arg_count] = buffer;
+                            args[arg_count + 1] = 0;
                             if (fork() == 0){
                                 exec(args[0], args);
                                 exit(0);

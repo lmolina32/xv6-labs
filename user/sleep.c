@@ -8,8 +8,8 @@ int main(int argc, char *argv[]) {
         exit(1);
     }
 
-    for (int i = 0; i < argc; i++) {
-        int sleep_count = atoi(argv[1]);
+    for (int i = 1; i < argc; i++) {
+        int sleep_count = atoi(argv[i]);
         pause(sleep_count);
     }
 
